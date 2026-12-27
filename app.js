@@ -6,10 +6,10 @@ const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? 
 const back = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
 
 /* Where each product stands in the photos: [left, right, top, base] in photo pixels. */
-const PHOTO = { w: 1616, h: 1158 };
+const PHOTO = { w: 1676, h: 1158, home: 1500 }; // the welcome photo is narrower, so the products stand in the middle
 const BOX = {
-  morning: [[322, 446, 403, 781], [513, 607, 482, 781], [681, 854, 639, 783], [907, 1067, 363, 781]],
-  night: [[299, 487, 645, 804], [547, 661, 405, 804], [721, 822, 490, 804], [886, 1073, 645, 804]]
+  morning: [[382, 506, 403, 781], [573, 667, 482, 781], [741, 914, 639, 783], [967, 1127, 363, 781]],
+  night: [[359, 547, 645, 804], [607, 721, 405, 804], [781, 882, 490, 804], [946, 1133, 645, 804]]
 };
 /* ---------- state ---------- */
 const saved = window.claude?.hot?.data;
@@ -24,10 +24,10 @@ const shop = window.YanelleShop?.({ $, store, still, list, colRect, time: () => 
 
 /* ---------- drawing ---------- */
 let shown = "";
-const photoOf = (t, k) => `img/${t}-${TREAT[t][k]}.webp`;
+const photoOf = (t, k) => `img/${t}-${TREAT[t][k]}.webp`, homeOf = (t, k) => photoOf(t, k).replace("img/", "img/home-");
 function drawPhoto(k = skin) {
-  const src = photoOf(view === "home" ? "morning" : time, k);
-  if (view === "home" && !$("#dusk img").src.endsWith(photoOf("night", k))) $("#dusk img").src = photoOf("night", k);
+  const src = view === "home" ? homeOf("morning", k) : photoOf(time, k);
+  if (view === "home" && !$("#dusk img").src.endsWith(homeOf("night", k))) $("#dusk img").src = homeOf("night", k);
   if (src === shown) return;
   shown = src;
   const [on, off] = [$(".layer.on"), $(".layer:not(.on)")];
@@ -67,8 +67,8 @@ function place() {
   if (view === "home") {
     // Both photos share one position here so the light can sweep across them.
     const floor = $("#play").offsetHeight + (wide ? 56 : 26);
-    k = Math.max(r.width / PHOTO.w, r.height / PHOTO.h, (r.height - floor) / 804, wide ? 0 : (r.width - 24) / 774);
-    ox = Math.max(0, Math.min(PHOTO.w * k - r.width, 690 * k - r.width / 2));
+    k = Math.max(r.width / PHOTO.home, r.height / PHOTO.h, innerWidth <= 600 ? 0 : (r.height - floor) / 804, wide ? 0 : (r.width - 36) / 774);
+    ox = Math.max(0, Math.min(PHOTO.home * k - r.width, 750 * k - r.width / 2));
     oy = Math.max(0, Math.min(PHOTO.h * k - r.height, 804 * k - (r.height - floor)));
   } else if (view !== "routine") {
     k = Math.max(r.width / PHOTO.w, r.height / PHOTO.h, Math.min((r.width - (wide ? 90 : 36)) / (e - l), r.height * 0.8 / (base - Math.min(...box.map(b => b[2])))));
@@ -80,11 +80,13 @@ function place() {
     ox = Math.min(PHOTO.w * k - r.width, Math.max(0, (PHOTO.w * k - r.width) * 0.35, e * k - cardL + 34));
     oy = Math.min(PHOTO.h * k - r.height, Math.max(0, base * k - (r.height - foot)));
   } else {
-    k = Math.max((r.width - 36) / (e - l), (r.height - bar.offsetHeight - 32) / base);
+    // On phones the photo is short, so all four products are fitted by height too.
+    const top = Math.min(...box.map(b => b[2])), room = r.height - bar.offsetHeight - 32;
+    k = innerWidth <= 600 ? Math.max(r.width / PHOTO.w, Math.min((r.width - 36) / (e - l), (room - 14) / (base - top))) : Math.max((r.width - 36) / (e - l), room / base);
     ox = Math.max(0, Math.min(PHOTO.w * k - r.width, (l + e) / 2 * k - r.width / 2));
     oy = Math.max(0, Math.min(PHOTO.h * k - r.height, base * k - (r.height - bar.offsetHeight - 32)));
   }
-  document.querySelectorAll(".layer, #dusk img").forEach(i => { i.style.width = PHOTO.w * k + "px"; i.style.height = PHOTO.h * k + "px"; i.style.transform = `translate(${-ox}px,${-oy}px)`; });
+  document.querySelectorAll(".layer, #dusk img").forEach(i => { i.style.width = (/home-/.test(i.getAttribute("src")) ? PHOTO.home : PHOTO.w) * k + "px"; i.style.height = PHOTO.h * k + "px"; i.style.transform = `translate(${-ox}px,${-oy}px)`; });
   const at = box.map(([a, b, t, d]) => ({ x: a * k - ox, w: (b - a) * k, y: t * k - oy, h: (d - t) * k, c: (a + b) / 2 * k - ox }));
   const pad = wide ? 12 : 5;
   document.querySelectorAll("#spots button").forEach((b, i) => b.style.cssText = `left:${at[i].x - pad}px;top:${at[i].y - pad}px;width:${at[i].w + pad * 2}px;height:${at[i].h + pad * 2}px`);
@@ -117,7 +119,7 @@ const goBack = (to) => `<button type="button" class="link" ${to}>${back}Back</bu
 /* One question on screen at a time: skin, (quiz), time of day. */
 function drawStart() {
   const el = $("#start"), n = answers.length;
-  if (view === "skin") el.innerHTML = `<h1 tabindex="-1">Choose your skin type</h1><p class="lead">Choose the one that feels like you. The serum on the counter changes to match.</p>
+  if (view === "skin") el.innerHTML = `<h1 tabindex="-1">Choose your skin type</h1><p class="lead">Choose the one that feels like you.<span class="more"> The serum on the counter changes to match.</span></p>
     <div class="choices">${Object.entries(CONCERNS).map(([k, c]) => choice(`data-skin="${k}"`, c.label + (k === last ? ` <em>your last pick</em>` : ""), c.help)).join("")}</div><button type="button" class="link" data-view="quiz">I'm not sure, help me choose</button>${goBack('data-view="home"')}`;
   else if (n < QUIZ.length) el.innerHTML = `<p class="of">Quick check ${n + 1} of ${QUIZ.length}</p><h1 tabindex="-1">${QUIZ[n][0]}</h1>
     <div class="choices">${QUIZ[n][1].map(([l], i) => choice(`data-answer="${i}"`, l, "")).join("")}</div>${goBack("data-undo")}`;
@@ -135,7 +137,7 @@ function show(v) {
   $(v === "routine" ? "#title" : v === "home" ? "#hello" : "#start h1").focus({ preventScroll: true });
 }
 /* ---------- actions ---------- */
-function go(i) { now = i; drawCard(); drawRoutine(); }
+function go(i) { now = i; drawCard(); drawRoutine(); if (innerWidth <= 600 && view === "routine") scrollTo(0, 0); }
 
 /* ---------- the opening scene: slide morning into night ---------- */
 let glow = 0, run = 0;
@@ -155,7 +157,7 @@ function glide(to, ms = 900) {
 function touch(i) {
   const p = i < 0 ? null : PRODUCTS[list()[i]];
   document.body.classList.toggle("touching", !!p);
-  $("#tag").innerHTML = p ? `<strong>${i + 1}. ${p.name}</strong> ${p.what}` : "Slide the light, or touch a product";
+  $("#tag").innerHTML = p ? `<strong>${i + 1}. ${p.name}</strong> <span class="more">${p.what}</span><span class="less">${p.kind}</span>` : "Slide the light, or touch a product";
   if (p && now !== i) { now = i; place(); }
 }
 $("#light").addEventListener("input", e => { cancelAnimationFrame(run); light(e.target.value / 100); });

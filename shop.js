@@ -23,7 +23,7 @@ function drawShop() {
   const words = $("#q").value.toLowerCase().split(/\s+/).filter(Boolean);
   const ps = Object.entries(PRODUCTS).filter(([, p]) => (filter === "all" || p.good.includes(filter))
     && words.every(w => [p.name, p.kind, p.type, p.what, p.when, p.good.map(c => CONCERNS[c].tag + " " + CONCERNS[c].label)].join(" ").toLowerCase().includes(w)));
-  $("#grid").innerHTML = ps.map(([id, p]) => `<div class="item"><img src="img/${id}.webp" alt="${p.name}, ${p.kind[0].toLowerCase() + p.kind.slice(1)}" width="480" height="480" loading="lazy"><h3>${p.name}</h3><span>${p.kind}, ${p.size}</span>
+  $("#grid").innerHTML = ps.map(([id, p]) => `<div class="item"><img src="img/${id}.webp" alt="${p.name}, ${p.kind[0].toLowerCase() + p.kind.slice(1)}" width="480" height="480" loading="lazy"><h3>${p.name}</h3><span>${p.kind}, ${p.size.replace(" ", "&nbsp;")}</span>
     <ul class="tags"><li>${p.when.length === 2 ? "Morning and night" : p.when[0] === "morning" ? "Morning" : "Night"}</li>${tagsOf(p)}</ul><button type="button" class="btn" data-add="${id}" aria-label="Add ${p.name} to bag, ${usd(p.price)}">Add, ${usd(p.price)}</button></div>`).join("")
     || `<p style="grid-column:1/-1">No products match. Try a shorter word, or choose Everything.</p>`;
 }
@@ -59,13 +59,13 @@ drawBag();
 
 return {
   addAll: ids => `<button type="button" class="btn main wide" data-all>Add all 4 to bag, ${usd(ids.reduce((s, k) => s + PRODUCTS[k].price, 0))}</button>`,
-  addOne: (id, last) => `<button type="button" class="btn wide" data-add="${id}">${last ? "Add only this" : "Add to bag"}, ${usd(PRODUCTS[id].price)}</button>`,
+  addOne: (id, last) => `<button type="button" class="btn wide" data-add="${id}">${last ? `Add<span class="more"> only this</span>` : `Add<span class="more"> to bag</span>`}, ${usd(PRODUCTS[id].price)}</button>`,
   /* Handles the shop's own buttons; false means the click belongs to the guide. */
   click(b, d) {
     if (d.add) {
       const pic = b.closest(".item")?.querySelector("img");
       add([d.add], () => pic ? pic.getBoundingClientRect() : colRect(now()));
-      const old = d.old || (d.old = b.textContent); b.textContent = "Added"; clearTimeout(b.t); b.t = setTimeout(() => b.textContent = old, 1300);
+      const old = d.old || (d.old = b.innerHTML); b.textContent = "Added"; clearTimeout(b.t); b.t = setTimeout(() => b.innerHTML = old, 1300);
     }
     else if ("all" in d) add(list(), i => $("dialog[open]") ? null : colRect(i));
     else if (d.q) { const k = d.q, dir = d.d; bag[k] += +dir; if (bag[k] < 1) delete bag[k]; drawBag(); ($(`[data-q="${k}"][data-d="${dir}"]`) || $("#bag .close")).focus(); }

@@ -36,14 +36,14 @@ let cam = null, goal = null, raf = 0;
 /* Frame product i, or the whole row (i = null), standing on y. */
 function shot(i, y) {
   const w = app.clientWidth, all = BOX[time], b = i === null ? [299, 1073, 400, 804] : all[i], base = i === null ? 804 : b[3], room = y - (i === null ? 0 : 74);
-  let k = i === null ? w / 800 : Math.min(room * 0.86 / (base - b[2]), w * 0.56 / (b[1] - b[0]), 1.5);
+  let k = i === null ? Math.min(w / 800, y * 0.92 / 404) : Math.min(room * 0.86 / (base - b[2]), w * 0.56 / (b[1] - b[0]), 1.5);
   k = Math.max(k, w / W);
   return { k, x: Math.min(0, Math.max(w - W * k, w / 2 - (b[0] + b[1]) / 2 * k)), y: y - base * k };
 }
 function aim() {
   const h = app.clientHeight, top = s => { const e = $(s); return e.offsetTop || h * 0.5; };
   if (view === "today") return shot(null, top("#today .sheet") - 26);
-  if (view === "skin") return shot(time === "morning" ? 1 : 2, top("#skinBody") - 18);
+  if (view === "skin") return shot(null, top("#skinBody") - 18);
   if (view === "more") return shot(null, top("#more .sheet") - 18);
   if (view === "done") return shot(null, top("#done .sheet") - 40);
   const p = $("#pages"), f = p.clientWidth ? p.scrollLeft / p.clientWidth : now, y = h * (1 - high()) - 24, i = Math.min(3, Math.max(0, Math.floor(f))), a = shot(i, y), b = shot(Math.min(3, i + 1), y), t = f - i;
