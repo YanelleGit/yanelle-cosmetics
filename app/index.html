@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yanelle Routine</title>
+<meta name="claude:search" content="A phone app prototype that guides beginners through a morning or night skincare routine: slide the light on a photographed bathroom counter, pick a skin type, then swipe through four full-screen steps with wait timers. Guide only, no shop.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Your skincare routine, one step at a time.">
+<meta name="theme-color" content="#efe8de">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="morning">
+<div id="app" data-view="today">
+  <div id="stage" aria-hidden="true"><div id="cam"><img id="day" alt="" width="1616" height="1158"><img id="night" alt="" width="1616" height="1158"></div></div>
+
+  <main>
+    <section id="today" aria-labelledby="hello">
+      <div class="top"><h1 id="hello" tabindex="-1">Good morning</h1><p id="state"></p></div>
+      <div class="sheet">
+        <div class="light"><button type="button" data-light="0" tabindex="-1">Morning</button><input id="light" type="range" min="0" max="100" value="0" step="any" aria-label="Light, from morning to night" aria-valuetext="Morning"><button type="button" data-light="1" tabindex="-1">Night</button></div>
+        <button type="button" class="go" data-start>Choose my skin type</button>
+        <p class="note">General tips, not a doctor's advice. For best results, see your dermatologist.</p>
+      </div>
+    </section>
+    <section id="skin" aria-labelledby="skinT" hidden><div class="sheet" id="skinBody"></div></section>
+    <section id="play" aria-label="Your steps" hidden>
+      <div class="bar"><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="round" data-close aria-label="Stop and go back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div id="pages"></div>
+      <div class="foot"><button type="button" class="go" id="next">Next</button></div>
+    </section>
+    <section id="done" aria-labelledby="doneT" hidden><div class="sheet"><h1 id="doneT" tabindex="-1"></h1><p id="doneP"></p><button type="button" class="go" data-close>Back to today</button></div></section>
+    <section id="more" aria-labelledby="moreT" hidden>
+      <div class="sheet tall">
+        <h1 id="moreT" tabindex="-1">About</h1>
+        <p>Yanelle shows you which step comes first and how to do it. Every routine has four steps, and only the serum changes with your skin.</p>
+        <details><summary>Skin advice</summary><p>These are general tips and weren't written by a doctor. For the best results, see your dermatologist, especially if you're pregnant, use prescription skin treatment, or your skin is painful or not getting better. Before using a new product on your face, try it on a small spot on your arm twice a day for 7 to 10 days.</p></details>
+        <details><summary>Where the tips come from</summary><p>We checked the main tips against these pages in December 2026. AAD is the American Academy of Dermatology. They did not review or approve this guide. Wait times and drop counts are simple suggestions, so follow the label on your own product.</p><ul><li><a href="https://www.aad.org/public/everyday-care/skin-care-basics/care/apply-skin-care-certain-order" target="_blank" rel="noopener">Product order, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101" target="_blank" rel="noopener">Face washing, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen" target="_blank" rel="noopener">Sunscreen, AAD</a></li><li><a href="https://www.aad.org/public/diseases/acne/skin-care/tips" target="_blank" rel="noopener">Acne, AAD</a></li><li><a href="https://www.aad.org/public/diseases/rosacea/triggers/tips" target="_blank" rel="noopener">Redness and rosacea, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-secrets/routine/fade-dark-spots" target="_blank" rel="noopener">Dark spots, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products" target="_blank" rel="noopener">Testing a new product, AAD</a></li><li><a href="https://health.clevelandclinic.org/double-cleansing-explained" target="_blank" rel="noopener">Washing twice, Cleveland Clinic</a></li><li><a href="https://medlineplus.gov/druginfo/meds/a607072.html" target="_blank" rel="noopener">Salicylic acid, MedlinePlus</a></li><li><a href="https://medlineplus.gov/druginfo/meds/a603020.html" target="_blank" rel="noopener">Azelaic acid, MedlinePlus</a></li></ul></details>
+        <details><summary>Privacy</summary><p>Your skin type and the routines you finish are saved on this phone only. The app has no account, no ads and no tracking, and sends nothing to us. Read the <a href="privacy.html">privacy policy</a> or <a href="cookies.html">what is saved</a>.</p><button type="button" class="plain" id="wipe">Delete my saved data</button></details>
+        <details><summary>Terms and credits</summary><p>Yanelle is a design project. The products and formulas are examples and aren't real. Photos were made with AI (Google Gemini, through Figma) and edited. Newsreader and Instrument Sans are used under the SIL Open Font License 1.1. Read the <a href="terms.html">full terms</a>.</p></details>
+        <details><summary>Contact</summary><p>Email <a href="mailto:Tmianelle@gmail.com">Tmianelle@gmail.com</a> or visit <a href="https://yanellegit.github.io/personal_portfolio_yanelle/" target="_blank" rel="noopener">my portfolio</a>.</p></details>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabs" aria-label="App">
+    <button type="button" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M5.600 18.400 7 17M17 7l1.400-1.400"/></svg>Today</button>
+    <button type="button" data-tab="skin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500c3.500 4.200 5.500 7 5.500 10a5.500 5.500 0 0 1-11 0c0-3 2-5.800 5.500-10z"/></svg>My skin</button>
+    <button type="button" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8v.1"/></svg>About</button>
+  </nav>
+  <p id="say" class="vh" role="status"></p>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

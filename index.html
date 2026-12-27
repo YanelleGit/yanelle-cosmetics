@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Yanelle Cosmetics</title>
+<meta name="claude:search" content="A calm, realistic concept skincare shop for beginners. It opens on a photographed bathroom counter where you slide the light from morning to night and touch the products. You then pick your skin (sensitive, acne, redness, dark spots, none, or a short quiz) and follow four products in the order to use them, one step at a time, with a product list and a bag.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Skincare in the right order. Pick your skin, pick morning or night, and follow four simple steps.">
+<meta name="theme-color" content="#efe8de">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="morning">
+<a class="skip" href="#main">Skip to the content</a>
+<div id="app">
+  <header>
+    <a class="logo" href="index.html">yanelle<span>cosmetics</span></a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="home" aria-labelledby="hello">
+      <h1 id="hello" tabindex="-1">Good morning</h1>
+      <p class="lead">Four easy steps, in the right order.</p>
+      <button type="button" class="btn main" data-view="skin">Choose my skin type</button>
+    </section>
+
+    <section id="start" aria-label="Pick your skin" hidden></section>
+
+    <section class="intro" aria-labelledby="title" hidden>
+      <h1 id="title" tabindex="-1">Your morning routine</h1>
+      <div class="set">
+        <fieldset class="time">
+          <legend class="vh">Time of day</legend>
+          <label><input type="radio" name="time" value="morning" checked><span>Morning</span></label>
+          <label><input type="radio" name="time" value="night"><span>Night</span></label>
+        </fieldset>
+        <button type="button" class="change" data-view="skin"><span id="mine"></span><u>Change</u></button>
+      </div>
+    </section>
+
+    <section id="photo" aria-label="Your routine in order">
+      <img class="layer on" alt="" width="3232" height="2316"><img class="layer" alt="" width="3232" height="2316">
+      <div id="dusk" aria-hidden="true"><img alt="" width="3232" height="2316"></div>
+      <div id="lamp" aria-hidden="true"></div>
+      <div id="glow" aria-hidden="true"></div>
+      <div id="spots" aria-hidden="true"></div>
+      <ol id="steps" tabindex="-1"></ol>
+      <div id="play">
+        <p id="tag">Slide the light, or touch a product</p>
+        <div class="light"><button type="button" data-light="0" tabindex="-1">Morning</button><input id="light" type="range" min="0" max="100" value="0" step="any" aria-label="Light, from morning to night" aria-valuetext="Morning"><button type="button" data-light="1" tabindex="-1">Night</button></div>
+      </div>
+    </section>
+
+    <section class="card" id="card" aria-live="polite" aria-label="Selected step" hidden></section>
+  </main>
+
+  <footer>
+    <p>General tips, not a doctor's advice. For best results, see your dermatologist.</p>
+    <nav aria-label="Help and policies"><button type="button" data-open="about">About</button><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="terms.html">Terms</a></nav>
+  </footer>
+</div>
+
+<dialog id="about" class="small" aria-labelledby="aboutT">
+  <div class="dhead"><h2 id="aboutT">Skincare, in order</h2><button type="button" class="close" data-close aria-label="Close about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <p>Yanelle is a small range for anyone who has skin and isn't sure where to start. Every routine has four steps, and only one of them changes with your skin.</p>
+  <p>This is a design project. The products aren't real and nothing here can be bought. The tips are general and weren't written by a doctor. For the best results, ask your dermatologist, especially if you're pregnant or use prescription skin treatment. Before using a new product on your face, try it on a small spot on your arm twice a day for 7 to 10 days.</p>
+  <details class="src"><summary>Where the tips come from</summary><p>We checked the main tips against these pages in December 2026. AAD is the American Academy of Dermatology. They did not review or approve this guide. Wait times and drop counts are simple suggestions, so follow the label on your own product.</p><ul><li><a href="https://www.aad.org/public/everyday-care/skin-care-basics/care/apply-skin-care-certain-order" target="_blank" rel="noopener">Product order, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-basics/care/face-washing-101" target="_blank" rel="noopener">Face washing, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/sun-protection/shade-clothing-sunscreen/how-to-apply-sunscreen" target="_blank" rel="noopener">Sunscreen, AAD</a></li><li><a href="https://www.aad.org/public/diseases/acne/skin-care/tips" target="_blank" rel="noopener">Acne, AAD</a></li><li><a href="https://www.aad.org/public/diseases/rosacea/triggers/tips" target="_blank" rel="noopener">Redness and rosacea, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-secrets/routine/fade-dark-spots" target="_blank" rel="noopener">Dark spots, AAD</a></li><li><a href="https://www.aad.org/public/everyday-care/skin-care-secrets/prevent-skin-problems/test-skin-care-products" target="_blank" rel="noopener">Testing a new product, AAD</a></li><li><a href="https://health.clevelandclinic.org/double-cleansing-explained" target="_blank" rel="noopener">Washing twice, Cleveland Clinic</a></li><li><a href="https://medlineplus.gov/druginfo/meds/a607072.html" target="_blank" rel="noopener">Salicylic acid, MedlinePlus</a></li><li><a href="https://medlineplus.gov/druginfo/meds/a603020.html" target="_blank" rel="noopener">Azelaic acid, MedlinePlus</a></li></ul></details>
+  <p><a href="contact.html">Contact us</a></p>
+</dialog>
+<p id="say" class="vh" role="status"></p>
+
+<script src="data.js"></script>
+<!-- Leave out shop.js to get the guide on its own, with no shop, prices or bag. -->
+<script src="shop.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
