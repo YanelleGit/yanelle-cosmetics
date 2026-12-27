@@ -10,13 +10,14 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="morning">
 <a class="skip" href="#main">Skip to the content</a>
 <div id="app">
   <header>
     <a class="logo" href="index.html">yanelle<span>cosmetics</span></a>
+    <button type="button" class="menu" data-open="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
   </header>
 
   <main id="main" tabindex="-1">
@@ -49,7 +50,7 @@
       <ol id="steps" tabindex="-1"></ol>
       <div id="play">
         <p id="tag">Slide the light, or touch a product</p>
-        <div class="light"><button type="button" data-light="0" tabindex="-1">Morning</button><input id="light" type="range" min="0" max="100" value="0" step="any" aria-label="Light, from morning to night" aria-valuetext="Morning"><button type="button" data-light="1" tabindex="-1">Night</button></div>
+        <div class="light"><button type="button" data-light="0" tabindex="-1">Morning</button><input id="light" type="range" min="0" max="100" value="0" step="any" aria-label="Light, from morning to night" aria-valuetext="Morning"><button type="button" data-light="1" tabindex="-1">Night</button><small class="less">Not a doctor's advice. Please ask your dermatologist.</small></div>
       </div>
     </section>
 
@@ -62,6 +63,12 @@
   </footer>
 </div>
 
+<dialog id="menu" aria-labelledby="menuT">
+  <div class="dhead"><h2 id="menuT">Menu</h2><button type="button" class="close" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav aria-label="Menu"><button type="button" data-open="about">About</button><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="terms.html">Terms</a></nav>
+  <p>General tips, not a doctor's advice. For best results, see your dermatologist.</p>
+</dialog>
+
 <dialog id="about" class="small" aria-labelledby="aboutT">
   <div class="dhead"><h2 id="aboutT">Skincare, in order</h2><button type="button" class="close" data-close aria-label="Close about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <p>Yanelle is a small range for anyone who has skin and isn't sure where to start. Every routine has four steps, and only one of them changes with your skin.</p>
@@ -71,9 +78,9 @@
 </dialog>
 <p id="say" class="vh" role="status"></p>
 
-<script src="data.js"></script>
+<script src="data.js?v=5"></script>
 <!-- Leave out shop.js to get the guide on its own, with no shop, prices or bag. -->
-<script src="shop.js"></script>
-<script src="app.js"></script>
+<script src="shop.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

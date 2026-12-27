@@ -51,7 +51,7 @@ function drawRoutine() {
   }
   document.querySelectorAll("#steps button").forEach((b, i) => {
     const p = PRODUCTS[ids[i]];
-    b.querySelector("strong").textContent = innerWidth > 1000 && innerWidth <= 1240 || innerWidth <= 1000 ? `${i + 1}. ${p.verb}` : p.verb;
+    b.querySelector("strong").textContent = innerWidth > 1000 && innerWidth <= 1240 || innerWidth <= 1000 && innerWidth > 600 ? `${i + 1}. ${p.verb}` : p.verb;
     b.querySelector("small").textContent = p.name;
     b.setAttribute("aria-label", `Step ${i + 1}: ${p.verb}, ${p.name}`);
     b.setAttribute("aria-pressed", i === now);
@@ -60,16 +60,26 @@ function drawRoutine() {
 }
 /* Fit the photo to the screen and line everything up with the products in it. */
 function place() {
-  const r = $("#photo").getBoundingClientRect(), wide = innerWidth > 1000, box = BOX[time], bar = $("#steps");
+  const r = $("#photo").getBoundingClientRect(), wide = innerWidth > 1000, phone = innerWidth <= 600, box = BOX[time], bar = $("#steps");
   if (!r.width) return;
   const l = box[0][0], e = box[3][1], base = box[0][3];
   let k, ox, oy;
   if (view === "home") {
     // Both photos share one position here so the light can sweep across them.
     const floor = $("#play").offsetHeight + (wide ? 56 : 26);
-    k = Math.max(r.width / PHOTO.home, r.height / PHOTO.h, innerWidth <= 600 ? 0 : (r.height - floor) / 804, wide ? 0 : (r.width - 36) / 774);
+    k = Math.max(r.width / PHOTO.home, r.height / PHOTO.h, (r.height - floor) / 804, wide ? 0 : (r.width - 36) / 774);
     ox = Math.max(0, Math.min(PHOTO.home * k - r.width, 750 * k - r.width / 2));
     oy = Math.max(0, Math.min(PHOTO.h * k - r.height, 804 * k - (r.height - floor)));
+    if (phone) {
+      // The photo stands on the bottom of the screen; above it the wall fades into the page.
+      k = (r.width - 36) / 774; ox = 750 * k - r.width / 2; oy = PHOTO.h * k - r.height;
+      $("#photo").style.setProperty("--sky", -oy + "px");
+    }
+  } else if (phone) {
+    // Below the header and above the sheet.
+    const routine = view === "routine", high = routine ? 116 : 62, low = r.height - (routine ? 62 : 40);
+    k = Math.max(r.width / PHOTO.w, low / base, Math.min((r.width - 44) / (e - l), (low - high) / (base - Math.min(...box.map(b => b[2])))));
+    ox = Math.max(0, Math.min(PHOTO.w * k - r.width, (l + e) / 2 * k - r.width / 2)); oy = base * k - low;
   } else if (view !== "routine") {
     k = Math.max(r.width / PHOTO.w, r.height / PHOTO.h, Math.min((r.width - (wide ? 90 : 36)) / (e - l), r.height * 0.8 / (base - Math.min(...box.map(b => b[2])))));
     ox = Math.max(0, Math.min(PHOTO.w * k - r.width, (l + e) / 2 * k - r.width / 2));
@@ -80,9 +90,7 @@ function place() {
     ox = Math.min(PHOTO.w * k - r.width, Math.max(0, (PHOTO.w * k - r.width) * 0.35, e * k - cardL + 34));
     oy = Math.min(PHOTO.h * k - r.height, Math.max(0, base * k - (r.height - foot)));
   } else {
-    // On phones the photo is short, so all four products are fitted by height too.
-    const top = Math.min(...box.map(b => b[2])), room = r.height - bar.offsetHeight - 32;
-    k = innerWidth <= 600 ? Math.max(r.width / PHOTO.w, Math.min((r.width - 36) / (e - l), (room - 14) / (base - top))) : Math.max((r.width - 36) / (e - l), room / base);
+    k = Math.max((r.width - 36) / (e - l), (r.height - bar.offsetHeight - 32) / base);
     ox = Math.max(0, Math.min(PHOTO.w * k - r.width, (l + e) / 2 * k - r.width / 2));
     oy = Math.max(0, Math.min(PHOTO.h * k - r.height, base * k - (r.height - bar.offsetHeight - 32)));
   }
@@ -100,7 +108,7 @@ function drawCard() {
   const ids = list(), id = ids[now], p = PRODUCTS[id], next = ids[now + 1];
   const step = now ? `<button type="button" class="btn back" data-go="${now - 1}" aria-label="Back to step ${now}">${back}</button>` : "";
   $("#card").innerHTML = `<p class="of">Step ${now + 1} of 4: ${p.verb}</p><h2>${p.name}</h2><p class="kind">${p.kind}, ${p.size}</p>
-    <p class="what">${p.what}</p>
+    ${shop?.addSmall(id) || ""}<p class="what">${p.what}</p>
     <dl><div><dt>How much</dt><dd>${p.amount}</dd></div><div><dt>How to use</dt><dd>${p.how}</dd></div>
     <div><dt>${next ? "Then wait" : "Then"}</dt><dd>${next ? p.wait : time === "night" ? "You're done. Sleep well." : "Wait " + p.wait + "."}</dd></div><div><dt>How often</dt><dd>${p.often}</dd></div></dl>
     ${p.care ? `<p class="care">${p.care}</p>` : ""}
@@ -120,7 +128,7 @@ const goBack = (to) => `<button type="button" class="link" ${to}>${back}Back</bu
 function drawStart() {
   const el = $("#start"), n = answers.length;
   if (view === "skin") el.innerHTML = `<h1 tabindex="-1">Choose your skin type</h1><p class="lead">Choose the one that feels like you.<span class="more"> The serum on the counter changes to match.</span></p>
-    <div class="choices">${Object.entries(CONCERNS).map(([k, c]) => choice(`data-skin="${k}"`, c.label + (k === last ? ` <em>your last pick</em>` : ""), c.help)).join("")}</div><button type="button" class="link" data-view="quiz">I'm not sure, help me choose</button>${goBack('data-view="home"')}`;
+    <div class="choices">${Object.entries(CONCERNS).map(([k, c]) => choice(`data-skin="${k}"`, c.label + (k === last ? ` <em>your last pick</em>` : ""), c.help.replace(/ If it never.*/, s => `<span class="more">${s}</span>`))).join("")}</div><button type="button" class="link" data-view="quiz">I'm not sure, help me choose</button>${goBack('data-view="home"')}<small class="hint less">Redness that never settles? See a doctor.</small>`;
   else if (n < QUIZ.length) el.innerHTML = `<p class="of">Quick check ${n + 1} of ${QUIZ.length}</p><h1 tabindex="-1">${QUIZ[n][0]}</h1>
     <div class="choices">${QUIZ[n][1].map(([l], i) => choice(`data-answer="${i}"`, l, "")).join("")}</div>${goBack("data-undo")}`;
   else {
@@ -195,7 +203,7 @@ document.addEventListener("click", ev => {
   else if (d.light) glide(+d.light);
   else if (d.go) { go(+d.go); $("#card .main")?.focus({ preventScroll: true }); }
   else if ("close" in d) b.closest("dialog").close();
-  else if (d.open) $("#" + d.open).showModal();
+  else if (d.open) { b.closest("dialog")?.close(); $("#" + d.open).showModal(); }
   else if (d.view) { answers = []; show(d.view); }
   else if (d.skin) { skin = d.skin; store.set("yanelle-skin", skin); show("routine"); }
   else if (d.answer) { answers.push(+d.answer); show("quiz"); }

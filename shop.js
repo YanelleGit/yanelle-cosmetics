@@ -1,7 +1,7 @@
 /* The shop: prices, product list and bag. app.js runs without this file. */
 window.YanelleShop = ({ $, store, still, list, colRect, time, now }) => {
 document.querySelector("header").insertAdjacentHTML("beforeend", `<div class="tools"><button type="button" data-shop>Shop</button><button type="button" id="openBag">Bag <b id="count">0</b></button></div>`);
-document.querySelector("footer p").append(" Concept store: nothing is for sale.");
+document.querySelectorAll("footer p, #menu > p").forEach(p => p.append(" Concept store: nothing is for sale."));
 document.querySelector("#about").insertAdjacentHTML("beforebegin", `<dialog id="shop" aria-labelledby="shopT">
   <div class="dhead"><h2 id="shopT">All products</h2><button type="button" class="close" data-close aria-label="Close all products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="find"><label for="q">Search</label><input id="q" type="search" placeholder="Try serum, redness or SPF" autocomplete="off"></div>
@@ -15,6 +15,7 @@ document.querySelector("#about").insertAdjacentHTML("beforebegin", `<dialog id="
 </dialog>`);
 
 const tagsOf = p => (p.good.length === 5 ? ["everyday"] : p.good).map(c => `<li>${CONCERNS[c].tag}</li>`).join("");
+const short = n => usd(n).replace(".00", ""), sum = ids => ids.reduce((s, k) => s + PRODUCTS[k].price, 0);
 let filter = "all";
 let bag = Object.fromEntries(Object.entries(store.get("yanelle-bag", {}) || {}).filter(([k, n]) => PRODUCTS[k] && n > 0 && n < 100));
 $("#filters").innerHTML = [["all", "Everything"], ...Object.entries(CONCERNS).filter(([k]) => k !== "everyday").map(([k, c]) => [k, c.label])].map(([v, l], i) => `<label><input type="radio" name="filter" value="${v}"${i ? "" : " checked"}><span>${l}</span></label>`).join("");
@@ -24,7 +25,7 @@ function drawShop() {
   const ps = Object.entries(PRODUCTS).filter(([, p]) => (filter === "all" || p.good.includes(filter))
     && words.every(w => [p.name, p.kind, p.type, p.what, p.when, p.good.map(c => CONCERNS[c].tag + " " + CONCERNS[c].label)].join(" ").toLowerCase().includes(w)));
   $("#grid").innerHTML = ps.map(([id, p]) => `<div class="item"><img src="img/${id}.webp" alt="${p.name}, ${p.kind[0].toLowerCase() + p.kind.slice(1)}" width="480" height="480" loading="lazy"><h3>${p.name}</h3><span>${p.kind}, ${p.size.replace(" ", "&nbsp;")}</span>
-    <ul class="tags"><li>${p.when.length === 2 ? "Morning and night" : p.when[0] === "morning" ? "Morning" : "Night"}</li>${tagsOf(p)}</ul><button type="button" class="btn" data-add="${id}" aria-label="Add ${p.name} to bag, ${usd(p.price)}">Add, ${usd(p.price)}</button></div>`).join("")
+    <ul class="tags"><li>${p.when.length === 2 ? "Morning and night" : p.when[0] === "morning" ? "Morning" : "Night"}</li>${tagsOf(p)}</ul><button type="button" class="btn" data-add="${id}" aria-label="Add ${p.name} to bag, ${usd(p.price)}"><span class="more">Add, ${usd(p.price)}</span><span class="less">Add ${short(p.price)}</span></button></div>`).join("")
     || `<p style="grid-column:1/-1">No products match. Try a shorter word, or choose Everything.</p>`;
 }
 function drawBag() {
@@ -58,8 +59,9 @@ $("#filters").addEventListener("change", e => { filter = e.target.value; drawSho
 drawBag();
 
 return {
-  addAll: ids => `<button type="button" class="btn main wide" data-all>Add all 4 to bag, ${usd(ids.reduce((s, k) => s + PRODUCTS[k].price, 0))}</button>`,
-  addOne: (id, last) => `<button type="button" class="btn wide" data-add="${id}">${last ? `Add<span class="more"> only this</span>` : `Add<span class="more"> to bag</span>`}, ${usd(PRODUCTS[id].price)}</button>`,
+  addAll: ids => `<button type="button" class="btn main wide" data-all>Add all 4<span class="more"> to bag</span>, <span class="more">${usd(sum(ids))}</span><span class="less">${short(sum(ids))}</span></button>`,
+  addOne: (id, last) => `<button type="button" class="btn wide" data-add="${id}">${last ? "Add only this" : "Add to bag"}, ${usd(PRODUCTS[id].price)}</button>`,
+  addSmall: id => `<button type="button" class="btn" data-add="${id}" aria-label="Add ${PRODUCTS[id].name} to bag, ${usd(PRODUCTS[id].price)}">Add ${short(PRODUCTS[id].price)}</button>`,
   /* Handles the shop's own buttons; false means the click belongs to the guide. */
   click(b, d) {
     if (d.add) {
