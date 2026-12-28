@@ -1,5 +1,5 @@
 // Keeps the whole app on the phone so it opens without internet. Change the number when any file changes.
-const CACHE = "yanelle-4";
+const CACHE = "yanelle-5";
 const FILES = ["./", "index.html", "privacy.html", "terms.html", "cookies.html", "policy.css", "app.css", "app.js", "data.js", "manifest.webmanifest", "favicon.svg", "icon-192.png", "icon-512.png", "fonts/newsreader.woff2", "fonts/instrument-sans.woff2",
   ...["dew", "calm", "bal", "glow"].map(k => `img/morning-${k}.webp`), ...["dew", "calm", "clear", "even"].map(k => `img/night-${k}.webp`)];
 self.addEventListener("install", e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));

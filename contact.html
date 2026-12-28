@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Security: only code and files from the places listed here may load. Using a new outside service? Add its address. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Contact | Yanelle Cosmetics</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -19,13 +22,7 @@
 <label for="contact-message">Message</label><textarea id="contact-message" name="message" rows="5" required></textarea>
 <p style="margin-top:12px">This opens your email app with your message filled in. Your details are used only to reply to you. See the <a href="privacy.html">privacy policy</a>.</p>
 <button class="btn main" type="submit">Write email</button></form>
-<script>
-document.getElementById("contact-form").addEventListener("submit", function (event) {
-  event.preventDefault();
-  const data = new FormData(this);
-  location.href = "mailto:Tmianelle@gmail.com?subject=" + encodeURIComponent("Yanelle Cosmetics: message from " + data.get("name")) + "&body=" + encodeURIComponent(data.get("message"));
-});
-</script>
+<script src="contact.js"></script>
 </article></main>
 <footer><nav aria-label="Help and policies"><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="cookies.html">Cookies</a><a href="terms.html">Terms</a></nav></footer>
 </div>
